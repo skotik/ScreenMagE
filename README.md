@@ -49,7 +49,7 @@ Right-click the icon -> **Exit** to stop the monitor.
 ## 🎛️ Settings
 
 All settings are stored in the Windows Registry at:
-`HKEY_CURRENT_USER\Software\ScreenMag`
+`HKEY_CURRENT_USER\Software\ScreenMagE`
 
 You can configure them via the built-in GUI (recommended) or manually edit the registry
 
