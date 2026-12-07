@@ -245,6 +245,26 @@ INT_PTR ShowSettingsDialog(_In_ HINSTANCE hInstance) {
                                    nullptr, SettingsDlgProc, (LPARAM)&settings);
 }
 
+bool IsDwmCompositionEnabled() {
+    HMODULE hDwm = LoadLibraryW(L"dwmapi.dll");
+    if (!hDwm) return false;
+
+    typedef HRESULT(WINAPI* PFN_DwmIsCompositionEnabled)(BOOL*);
+    auto pDwmIsCompositionEnabled = reinterpret_cast<PFN_DwmIsCompositionEnabled>(
+        GetProcAddress(hDwm, "DwmIsCompositionEnabled"));
+
+    BOOL enabled = FALSE;
+    if (pDwmIsCompositionEnabled) {
+        if (FAILED(pDwmIsCompositionEnabled(&enabled))) {
+            enabled = FALSE;
+        }
+    }
+
+    FreeLibrary(hDwm);
+    return enabled != FALSE;
+}
+
+
 int WINAPI SaverWinMain(
     _In_ HINSTANCE hInstance,
     _In_opt_ HINSTANCE /* hPrevInstance */,
@@ -277,6 +297,16 @@ int WINAPI SaverWinMain(
 
     if (showConfig) {
         ShowSettingsDialog(hInstance);
+        if ( ! IsDwmCompositionEnabled() ) {
+            MessageBoxW(nullptr,
+                L"ScreenMag requires Desktop Composition (Aero) to be enabled on Windows 7.\n\n"
+                L"Please enable Aero theme:\n"
+                L"  Right-click desktop -> Personalize -> Select an Aero theme\n\n"
+                L"The screensaver cannot run without it.",
+                L"ScreenMag - Aero Required",
+                MB_OK | MB_ICONWARNING);
+            return false;
+        }
         return 0;
     }
 

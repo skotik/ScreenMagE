@@ -104,15 +104,17 @@ bool ScreenSaver::Initialize(HINSTANCE hInstance, HWND previewParent) {
         m_magH = m_vsH;
 
         m_hParent = CreateWindowExW(
-            WS_EX_TOPMOST | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+            WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_LAYERED,
             L"ScreenMagSaver", L"", WS_POPUP | WS_VISIBLE,
             m_vsX, m_vsY, m_vsW, m_vsH, nullptr, nullptr, hInstance, nullptr);
+        
+        SetLayeredWindowAttributes(m_hParent, 0, 255, LWA_ALPHA);
 
         m_hMagWindow = CreateWindowW(WC_MAGNIFIER, L"", WS_CHILD | WS_VISIBLE,
             0, 0, m_vsW, m_vsH, m_hParent, nullptr, hInstance, nullptr);
 
-        HWND filterList[] = { m_hParent };
-        m_mag.SetWindowFilterList(m_hMagWindow, MW_FILTERMODE_EXCLUDE, 1, filterList);
+        HWND filterList[] = { m_hParent , m_hMagWindow};
+        m_mag.SetWindowFilterList(m_hMagWindow, MW_FILTERMODE_EXCLUDE, 2, filterList);
 
         // В оконном режиме матрица поддерживает и зум, и сдвиг
         MAGTRANSFORM transform;
@@ -232,6 +234,12 @@ LRESULT CALLBACK ScreenSaver::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM
     ScreenSaver* saver = reinterpret_cast<ScreenSaver*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
 
     switch (msg) {
+        case WM_SETCURSOR:
+            if (saver && !saver->m_isPreview) {
+                SetCursor(nullptr);
+                return TRUE;
+            }
+            break;
         case WM_TIMER:
             if (wParam == 1) {
                 // Только для preview: проверяем жизнь окна
