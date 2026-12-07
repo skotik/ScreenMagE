@@ -97,7 +97,7 @@ Controls how often the magnifier window re-captures the screen to show live upda
 
 ---
 
-🧠 Idle Monitor
+## 🧠 Idle Monitor
 
 The built-in idle monitor watches for user inactivity and launches the screensaver automatically. It is designed to be lightweight and non-intrusive.
 
@@ -196,8 +196,9 @@ Windows 7 lacks `MagSetFullscreenTransform`, so window mode provides backward co
 The screensaver does **not** poll for input with a timer. Instead, it registers for Raw Input (`RIDEV_INPUTSINK`) on a hidden message-only window. The very first mouse movement or key press delivers a `WM_INPUT` message, and the screensaver exits within milliseconds — no 100 ms polling delay, no missed events.
 
 After the first event, the subscription is removed (`RIDEV_REMOVE`) to avoid flooding the message loop while the user is active.
+
 ---
-⚠️ System Screensaver Limitation (Session Isolation) ⚠️
+## ⚠️ System Screensaver Limitation (Session Isolation) ⚠️
 
 ScreenMag cannot be used as a traditional system screensaver (via desk.cpl -> Screen Saver Settings), even if you copy ScreenMagE.exe to C:\Windows\System32\.
 
@@ -229,6 +230,7 @@ ScreenMag is designed to be launched **directly by the user** or via the built-i
 | Winlogon / Lock Screen | ❌ No | Secure Desktop isolation, same as above |
 
 **Recommendation**: Use the Idle Monitor (/m) as your primary method. It provides the same "automatic after inactivity" behavior as a system screensaver, but without the session isolation limitations.
+
 ---
 ## 🪟 Windows 7 Limitations
 
