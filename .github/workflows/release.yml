@@ -14,15 +14,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup MSVC
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: amd64  # Или x86, если нужна 32-битная сборка
+        uses: actions/checkout@v7
 
       - name: Build ScreenMagE
         run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALLDIR=%%i"
+          call "%VSINSTALLDIR%\VC\Auxiliary\Build\vcvarsall.bat" amd64
           cl /utf-8 /W4 /DUNICODE /D_UNICODE /DNOMINMAX /D_WIN32_WINNT=0x0601 /EHsc /MT /Fe:ScreenMagE.exe main_all.cpp main_monitor.cpp main.cpp settings.cpp saver.cpp user32.lib gdi32.lib shell32.lib advapi32.lib /link /SUBSYSTEM:WINDOWS,6.01 /manifest:embed /manifestinput:app.manifest
         shell: cmd
 
@@ -35,7 +32,7 @@ jobs:
         shell: cmd
 
       - name: Publish Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: ScreenMagE.zip
