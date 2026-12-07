@@ -1,0 +1,44 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'  # Триггер при создании тега вида v1.0, v2.1.3 и т.д.
+  workflow_dispatch:  # Возможность запустить вручную
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write  # Нужно для публикации релиза
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64  # Или x86, если нужна 32-битная сборка
+
+      - name: Build ScreenMagE
+        run: |
+          cl /utf-8 /W4 /DUNICODE /D_UNICODE /DNOMINMAX /D_WIN32_WINNT=0x0601 /EHsc /MT /Fe:ScreenMagE.exe main_all.cpp main_monitor.cpp main.cpp settings.cpp saver.cpp user32.lib gdi32.lib shell32.lib advapi32.lib /link /SUBSYSTEM:WINDOWS,6.01 /manifest:embed /manifestinput:app.manifest
+        shell: cmd
+
+      - name: Create release archive
+        run: |
+          mkdir release
+          copy ScreenMagE.exe release\
+          copy README.md release\
+          powershell Compress-Archive -Path release\* -DestinationPath ScreenMagE.zip
+        shell: cmd
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: ScreenMagE.zip
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
